@@ -1,0 +1,35 @@
+{
+  "name": "@plio/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The wire protocol between the plio runner and the plio service: zod schemas for every message. See docs/PROTOCOL.md.",
+  "license": "Apache-2.0",
+  "author": "plio (https://plio.si)",
+  "homepage": "https://github.com/plio-labs/runner/blob/main/docs/PROTOCOL.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plio-labs/runner.git",
+    "directory": "packages/protocol"
+  },
+  "bugs": {
+    "url": "https://github.com/plio-labs/runner/issues"
+  },
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "echo \"no tests\""
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.3"
+  }
+}

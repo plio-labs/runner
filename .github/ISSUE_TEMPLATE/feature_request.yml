@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a change to the runner, or support for another coding agent.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem, before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help
+  - type: textarea
+    id: agent
+    attributes:
+      label: For a new coding agent
+      description: Its CLI, whether it can run non-interactively, and whether it prints structured (JSON) output. See "Adding an agent adapter" in CONTRIBUTING.md.

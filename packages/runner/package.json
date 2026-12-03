@@ -1,0 +1,68 @@
+{
+  "name": "@plio/runner",
+  "version": "0.1.1",
+  "description": "Run plio AI employees on your own machines with the coding agents already installed there: Claude Code, Codex, Gemini CLI or OpenCode. Installs the plio command.",
+  "license": "Apache-2.0",
+  "author": "plio (https://plio.si)",
+  "type": "module",
+  "homepage": "https://github.com/plio-labs/runner#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plio-labs/runner.git",
+    "directory": "packages/runner"
+  },
+  "bugs": {
+    "url": "https://github.com/plio-labs/runner/issues"
+  },
+  "keywords": [
+    "plio",
+    "plio-runner",
+    "ai-agents",
+    "coding-agent",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "opencode",
+    "runner",
+    "self-hosted"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "bin": {
+    "plio": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "prepack": "node ../../scripts/sync-readme.mjs && node -e \"for (const f of ['LICENSE', 'NOTICE']) require('fs').copyFileSync('../../' + f, f)\"",
+    "prepublishOnly": "npm run build",
+    "dev": "tsx src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "restart": "tsup && pkill -f \"$PWD/dist/cli.js start\"; while pgrep -f \"$PWD/dist/cli.js start\" >/dev/null; do sleep 0.5; done; exec node \"$PWD/dist/cli.js\" start"
+  },
+  "dependencies": {
+    "commander": "^14.0.0",
+    "diff": "^8.0.4",
+    "picocolors": "^1.1.1",
+    "ws": "^8.18.3",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@plio/protocol": "0.1.0",
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.18.1",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

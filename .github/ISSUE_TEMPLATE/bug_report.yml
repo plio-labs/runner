@@ -1,0 +1,54 @@
+name: Bug report
+description: The runner did something wrong or crashed.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a security problem? Please don't file it here. Follow [SECURITY.md](https://github.com/plio-labs/runner/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. plio connect
+        2. Start a run with Codex on a repository
+        3. …
+  - type: input
+    id: version
+    attributes:
+      label: Runner version
+      description: Output of `plio --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [macOS, Linux, Windows, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Coding agent
+      options: [Claude Code, Codex, Gemini CLI, OpenCode, None / not agent-specific]
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `plio doctor`
+      description: Check it for anything private before pasting. Paths, user names and MCP server addresses can appear here.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Runner log
+      description: The terminal output, or `~/.plio/logs/runner.log` for the background service. Remove anything private.
+      render: text

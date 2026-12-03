@@ -1,0 +1,22 @@
+{
+  "name": "plio-runner-workspace",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "readme": "node scripts/sync-readme.mjs",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "runner": "pnpm --filter @plio/runner exec tsx src/cli.ts",
+    "restart": "pnpm --filter @plio/runner restart"
+  }
+}

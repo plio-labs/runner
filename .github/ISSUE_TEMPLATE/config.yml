@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/plio-labs/runner/security/advisories/new
+    about: Please report security problems privately, not as an issue.
+  - name: Questions about plio itself
+    url: https://plio.si
+    about: The plio service and web app aren't in this repository.

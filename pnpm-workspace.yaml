@@ -1,0 +1,5 @@
+packages:
+  - packages/*
+
+# @plio/protocol is private (it ships inside the runner bundle), so it always comes from this repo.
+linkWorkspacePackages: true

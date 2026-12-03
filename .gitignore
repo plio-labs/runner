@@ -1,0 +1,7 @@
+node_modules
+dist
+*.log
+.DS_Store
+# Copied from the repo root by `prepack` so they ship in the npm package.
+packages/runner/LICENSE
+packages/runner/NOTICE

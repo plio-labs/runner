@@ -1,0 +1,59 @@
+# Publishes @plio/runner to npm with provenance when a GitHub release is published, so anyone can
+# check that the package on npm was built by this workflow from this repository at that tag:
+#   npm audit signatures            (in a project that depends on @plio/runner)
+#   or the "Provenance" section on https://www.npmjs.com/package/@plio/runner
+#
+# Draft: move to .github/workflows/release.yml to turn it on (see .github/drafts/README.md).
+#
+# Before the first release:
+#   1. On npmjs.com, add this repository and workflow (release.yml) as a trusted publisher for
+#      @plio/runner. No npm token is stored in GitHub then.
+#   2. Create a GitHub environment named "npm" and require a maintainer's approval for it.
+
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # lets npm verify this workflow (trusted publishing) and sign the provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - run: npm install --global npm@11
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check the tag matches the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p "require('./packages/runner/package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "Release tag $TAG doesn't match packages/runner/package.json version $version (expected v$version)." >&2
+            exit 1
+          fi
+
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      # prepack copies LICENSE and NOTICE in; prepublishOnly builds dist/.
+      - name: Publish
+        working-directory: packages/runner
+        run: npm publish --provenance --access public

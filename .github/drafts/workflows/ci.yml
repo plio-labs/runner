@@ -1,0 +1,63 @@
+# Typecheck, test and build on every pull request and on main.
+# Draft: move to .github/workflows/ci.yml to turn it on (see .github/drafts/README.md).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows is left out until the tests that use symlinks and the fake Claude Code
+        # (a .mjs file run as a command) can run there.
+        os: [ubuntu-latest, macos-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Check the npm package contents
+        working-directory: packages/runner
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const files = JSON.parse(require('fs').readFileSync('pack.json', 'utf8'))[0].files.map((f) => f.path).sort();
+            const want = ['LICENSE', 'NOTICE', 'README.md', 'dist/cli.js', 'package.json'];
+            if (JSON.stringify(files) !== JSON.stringify(want)) { console.error('Unexpected package contents:', files); process.exit(1); }
+            console.log('Package contents:', files.join(', '));
+          "
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The CLI from its official image, pinned by digest. Deliberate fake keys in tests are marked
+      # with `gitleaks:allow` on their line.
+      - run: docker run --rm -v "$PWD":/repo:ro ghcr.io/gitleaks/gitleaks:v8.21.2@sha256:0e99e8821643ea5b235718642b93bb32486af9c8162c8b8731f7cbdc951a7f46 git /repo --no-banner --redact
