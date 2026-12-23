@@ -178,7 +178,8 @@ async function connectMachine(options: { api?: string; token?: string; start?: b
   } else {
     const credentials = options.token ? await joinWithToken(api, options.token) : await deviceFlow(api);
     saveConfig({ api, ...credentials });
-    console.log(`${pc.green('✓')} Connected as ${pc.bold(credentials.name)}.\n`);
+    // Approved is not yet online: the socket only opens once the runner starts below.
+    console.log(`${pc.green('✓')} Approved as ${pc.bold(credentials.name)}. It takes work once the runner starts.\n`);
   }
   if (options.start === false) return;
 
