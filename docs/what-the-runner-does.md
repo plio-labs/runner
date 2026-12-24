@@ -63,6 +63,7 @@ The runner sends plio these messages, and no others. The list is pinned by a tes
 | `runtimes` | For each supported agent that's installed: name, version, whether it's signed in (yes/no only), whether its sandbox can start, and its MCP servers (name, address with credentials masked, status) |
 | `folderPicker` | Whether this machine can show a folder dialog |
 | `recheck` | Whether this runner can look for agents again on request |
+| `goalFiles` | Whether this runner can start a run from a goal's earlier work and pass its changes on |
 
 Machine info is also sent with the device-code request, before anyone approves the machine. So an MCP server's address goes through `publicTarget()`, which keeps only the scheme, host and path of a URL and masks credentials in a command line (flags such as `--api-key`, assignments such as `GITHUB_TOKEN=…`, authorization headers and known key formats). That masking is best effort; see [known gaps](#known-gaps).
 
@@ -78,13 +79,14 @@ A run's timeline is what plio shows people on the run's page. It contains:
 - `command`: shell commands the agent ran, with exit code, duration and output (cut to 20,000 characters), and the runner's own `git` commands when they fail;
 - `file.change`: each file the agent changed in the run's folder, with a diff of up to 400 lines;
 - `pr.proposed`: a pull request the agent proposed, with the changed files' contents (see below);
+- `changes.collected`: in a run that's part of a goal, the files the run changed, with their contents, so plio can hand them to the goal's next run. Sent only when plio asked for it (`collectChanges`) and the run finished as done. Same limits and handling as a pull request;
 - `log`, `turn.ended`, `run.finished`: notes, waits for a reply, the result, and token and spend usage.
 
 **Everything in a run's timeline is whatever the agent saw and said.** If the agent reads a file and prints it, that text is in the timeline. The [isolation](#isolation) section describes what each agent can reach.
 
 **Secrets are masked on the machine, before anything is sent.** Every string in every event goes through `redact()` before the event is numbered and queued ([`job.ts:74`](../packages/runner/src/job.ts#L74)). It masks private key blocks, Anthropic, OpenAI, GitHub, Slack, AWS, Google and plio tokens, JWTs, values assigned to names like `*_TOKEN`, `*SECRET*`, `PASSWORD` or `API_KEY`, and passwords in connection strings ([`redact.ts:6`](../packages/runner/src/redact.ts#L6)). Tests: [`redact.test.ts`](../packages/runner/test/redact.test.ts), [`job.test.ts:33`](../packages/runner/test/job.test.ts#L33).
 
-**Pull request contents are not masked.** Masking would change your code. Instead, a file that looks like it holds a secret is flagged, and whoever opens the pull request on plio is warned ([`proposal.ts:144`](../packages/runner/src/proposal.ts#L144), [`proposal.test.ts:59`](../packages/runner/test/proposal.test.ts#L59)). A proposal holds at most 300 files, each up to 1 MB and 3 MB in total. It includes new files that git doesn't ignore, so a file the agent wrote and `.gitignore` doesn't cover is uploaded with the proposal.
+**Pull request contents, and a goal run's collected changes, are not masked.** Masking would change your code. Instead, a file that looks like it holds a secret is flagged, and whoever opens the pull request on plio is warned ([`proposal.ts:144`](../packages/runner/src/proposal.ts#L144), [`proposal.test.ts:59`](../packages/runner/test/proposal.test.ts#L59)). A proposal holds at most 300 files, each up to 1 MB and 3 MB in total. It includes new files that git doesn't ignore, so a file the agent wrote and `.gitignore` doesn't cover is uploaded with the proposal.
 
 Events wait in memory until plio acknowledges them, and are sent again after a reconnect ([`job.ts:28`](../packages/runner/src/job.ts#L28), [`job.test.ts:8`](../packages/runner/test/job.test.ts#L8)).
 
@@ -179,6 +181,7 @@ The runner does what the plio service asks, within the limits each job carries. 
 - **name any git repository on this machine by its full path** for a run. The runner doesn't check that a person chose that path in the folder dialog. If the path isn't a git repository, the error says whether it exists ([`workspace.ts:81`](../packages/runner/src/workspace.ts#L81));
 - **open a folder dialog** on the machine's screen, which a person must answer;
 - **send skills,** instruction files and scripts written into the run's folder, which the agent may run under the run's permissions. Their paths can't leave the skill's folder ([`skills.ts:41`](../packages/runner/src/skills.ts#L41), [`skills.test.ts:51`](../packages/runner/test/skills.test.ts#L51)).
+- **send a goal's earlier work** (`startFiles`): files written into the run's worktree and committed there, on the run's own branch, before the agent starts. Paths must stay inside the worktree: absolute paths, `..`, `.git` and symlinked parents that lead outside are refused before anything is written, and an existing symlink is replaced rather than written through ([`goal-files.ts`](../packages/runner/src/goal-files.ts), [`goal-files.test.ts`](../packages/runner/test/goal-files.test.ts)). The commit runs with hooks and signing off, so a repository's own hooks don't run for it.
 
 So connect a runner only to a plio workspace whose admins you trust as much as someone with a shell on the machine. For more separation, run it under a dedicated OS user, in a VM, or in a container that holds only the repositories and agent sign-ins it should use.
 

@@ -71,7 +71,8 @@ export class Job {
     }
     // File contents go as they are: masking a "secret" would change the code. Files that look like
     // they hold one are flagged instead, and whoever opens the pull request is warned.
-    const redacted = draft.type === 'pr.proposed' ? { ...redactDeep({ ...draft, files: [] }), files: draft.files } : redactDeep(draft);
+    const redacted =
+      draft.type === 'pr.proposed' || draft.type === 'changes.collected' ? { ...redactDeep({ ...draft, files: [] }), files: draft.files } : redactDeep(draft);
     const event = { ...redacted, seq: ++this.seq, ts: new Date().toISOString() } as RunEvent;
     this.unacked.push(event);
     if (this.seq - this.sentUpTo >= BATCH_MAX) this.flush();
@@ -130,6 +131,22 @@ export class Job {
       });
     } catch (error) {
       this.emit({ type: 'log', level: 'error', text: `Couldn't offer a pull request: ${error instanceof Error ? error.message : String(error)}` });
+    }
+  }
+
+  /** For a run in a goal: what it changed itself, so plio can pass the work on to the next run. */
+  private async reportChanges(): Promise<void> {
+    const workspace = this.workspace;
+    if (!this.job.collectChanges || !workspace?.own) return;
+    try {
+      const changes = await collectChanges(workspace.cwd, workspace.own, this.runnerDirs);
+      if ('problem' in changes) {
+        this.emit({ type: 'log', level: 'error', text: `Couldn't pass this run's changes on: ${changes.problem}` });
+        return;
+      }
+      if (changes.files.length) this.emit({ type: 'changes.collected', files: changes.files });
+    } catch (error) {
+      this.emit({ type: 'log', level: 'error', text: `Couldn't pass this run's changes on: ${error instanceof Error ? error.message : String(error)}` });
     }
   }
 
@@ -255,6 +272,7 @@ export class Job {
     }
     for (const input of this.inbox.close()) this.undelivered(input, 'The run ended first.');
     await Promise.allSettled(this.proposals);
+    if (finished.status === 'done') await this.reportChanges();
     this.emit(finished);
     this.finished = true;
     this.flush();

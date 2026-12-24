@@ -54,5 +54,6 @@ export async function detectMachine(): Promise<MachineInfo> {
     runtimes,
     folderPicker,
     recheck: true,
+    goalFiles: true,
   };
 }

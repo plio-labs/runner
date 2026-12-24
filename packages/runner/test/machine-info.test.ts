@@ -34,7 +34,7 @@ describe('machine info', () => {
 
   it('holds the machine’s name, OS, user and agents, and nothing about its folders', async () => {
     const machine = await detectMachine();
-    expect(Object.keys(machine).sort()).toEqual(['folderPicker', 'hostname', 'kind', 'localUser', 'os', 'recheck', 'runtimes', 'version']);
+    expect(Object.keys(machine).sort()).toEqual(['folderPicker', 'goalFiles', 'hostname', 'kind', 'localUser', 'os', 'recheck', 'runtimes', 'version']);
     expect(typeof machine.folderPicker).toBe('boolean');
   });
 });

@@ -62,11 +62,11 @@ describe('what goes up is pinned', () => {
   });
 
   it('machine info has these fields and no others', () => {
-    expect(Object.keys(MachineInfo.shape)).toEqual(['hostname', 'os', 'kind', 'localUser', 'version', 'runtimes', 'folderPicker', 'recheck']);
+    expect(Object.keys(MachineInfo.shape)).toEqual(['hostname', 'os', 'kind', 'localUser', 'version', 'runtimes', 'folderPicker', 'recheck', 'goalFiles']);
   });
 
   it('run events are these types', () => {
-    expect(typesOf(RunEvent)).toEqual(['run.started', 'message', 'tool.call', 'tool.result', 'command', 'file.change', 'pr.proposed', 'approval.requested', 'approval.decided', 'log', 'turn.ended', 'run.finished']);
+    expect(typesOf(RunEvent)).toEqual(['run.started', 'message', 'tool.call', 'tool.result', 'command', 'file.change', 'pr.proposed', 'changes.collected', 'approval.requested', 'approval.decided', 'log', 'turn.ended', 'run.finished']);
   });
 
   it('the protocol doc covers every message in both directions and every event', () => {

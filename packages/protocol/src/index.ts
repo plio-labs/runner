@@ -58,6 +58,11 @@ export const MachineInfo = z.object({
   folderPicker: z.boolean().optional(),
   /** It answers machine.refresh, so the web can ask it to look for coding agents again. Missing on older runners. */
   recheck: z.boolean().optional(),
+  /**
+   * It applies a job's startFiles before the agent starts and reports changes.collected when asked,
+   * which work shared between the runs of one goal needs. Missing on older runners.
+   */
+  goalFiles: z.boolean().optional(),
 });
 export type MachineInfo = z.infer<typeof MachineInfo>;
 
@@ -147,6 +152,12 @@ export const RunEvent = z.discriminatedUnion('type', [
     baseBranch: z.string().min(1).max(255),
     files: z.array(ProposedFile).min(1).max(PROPOSAL_MAX_FILES),
   }),
+  /**
+   * What this run changed itself, sent before run.finished when the job asked for it
+   * (collectChanges). The files differ from the folder as it stood once startFiles were in place,
+   * so work from earlier runs isn't counted again. Sent only for a run that finished as done.
+   */
+  z.object({ ...base, type: z.literal('changes.collected'), files: z.array(ProposedFile).min(1).max(PROPOSAL_MAX_FILES) }),
   z.object({ ...base, type: z.literal('approval.requested'), approvalId: z.string(), action: z.string(), approver: z.string() }),
   z.object({ ...base, type: z.literal('approval.decided'), approvalId: z.string(), decision: z.enum(['approved', 'denied']), by: z.string() }),
   z.object({ ...base, type: z.literal('log'), level: z.enum(['info', 'warn', 'error']), text: z.string() }),
@@ -228,6 +239,13 @@ export const RunJob = z.object({
   mcpServers: z.array(z.string()).max(100).optional(),
   /** Workspace skills, written into the run's folder where its runtime looks for them. */
   skills: z.array(RunSkill).max(200).optional(),
+  /**
+   * Earlier work this run builds on (another run of the same goal), written into the folder and
+   * committed locally before the agent starts. A deleted file is removed. Needs a repo.
+   */
+  startFiles: z.array(ProposedFile).max(PROPOSAL_MAX_FILES).optional(),
+  /** Report what this run changed itself with changes.collected before it finishes. Needs a repo. */
+  collectChanges: z.boolean().optional(),
 });
 export type RunJob = z.infer<typeof RunJob>;
 

@@ -7,12 +7,18 @@ import type { RunEventDraft, RunJob } from '@plio/protocol';
 import { exec } from './exec.js';
 import { repoCacheDir, workDir } from './config.js';
 import { clip } from './adapters/types.js';
+import { commitStart, GoalFilesError, writeStartFiles } from './goal-files.js';
 
 export interface Workspace {
   cwd: string;
   label: string;
   /** For a GitHub repository: the commit the worktree started from, and its branch. A pull request is based on them. */
   base?: { sha: string; branch: string };
+  /**
+   * For a run in a goal: the local commit holding the earlier work it was given. Its own changes
+   * (changes.collected) are measured from here; a pull request is still measured from `base`.
+   */
+  own?: string;
 }
 
 const GITHUB_REPO = /^[\w.-]+\/[\w.-]+$/;
@@ -65,6 +71,19 @@ export async function prepareWorkspace(job: RunJob, emit: (event: RunEventDraft)
   if (job.repo) {
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
     emit({ type: 'log', level: 'info', text: `Working in a fresh worktree of ${workspace.label} (ready in ${seconds}s)` });
+  }
+  if (job.repo && (job.startFiles?.length || job.collectChanges)) {
+    try {
+      if (job.startFiles?.length) writeStartFiles(workspace.cwd, job.startFiles);
+      workspace.own = await commitStart(workspace.cwd, signal);
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new WorkspaceError(error instanceof GoalFilesError ? error.message : `Couldn't apply the earlier work in this goal: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (job.startFiles?.length) {
+      const count = job.startFiles.length;
+      emit({ type: 'log', level: 'info', text: `Applied earlier work from this goal: ${count} file${count === 1 ? '' : 's'}.` });
+    }
   }
   return workspace;
 }

@@ -95,6 +95,8 @@ The WebSocket URL is the API URL with `http` replaced by `ws` (so `https` become
 | `maxBudgetUsd`, `maxTokens`, `maxMinutes` | number? | Limits; see [what the runner does](what-the-runner-does.md#limits) |
 | `mcpServers` | string[]? | The machine's MCP servers this run may use, by name; withheld from sandboxed runs |
 | `skills` | `RunSkill[]`? | Workspace skills (`name`, `description`, `body`, `files`) written into the run's folder |
+| `startFiles` | `ProposedFile[]`? | Earlier work from another run of the same goal. Written into the folder (a `deleted` file is removed) and committed locally before the agent starts. Needs `repo`. Sent only to runners with `goalFiles`. |
+| `collectChanges` | boolean? | Report the run's own changes with `changes.collected` before `run.finished`. Needs `repo`. Sent only to runners with `goalFiles`. |
 
 ### Events
 
@@ -109,6 +111,7 @@ The runner numbers each run's events from `seq: 1` with no gaps and stamps each 
 | `command` | `cmd`, `cwd`, `exitCode`, `durationMs`, `output` |
 | `file.change` | `path`, `added`, `removed`, `diff?` |
 | `pr.proposed` | `title`, `body`, `baseSha`, `baseBranch`, `files: ProposedFile[]` (1–300) |
+| `changes.collected` | `files: ProposedFile[]` (1–300) — what this run changed itself, measured from the folder once `startFiles` were in place. Only when the job set `collectChanges` and the run finished as done. |
 | `approval.requested` | `approvalId`, `action`, `approver` (defined for the service's use; this runner doesn't send it yet) |
 | `approval.decided` | `approvalId`, `decision: 'approved' \| 'denied'`, `by` (likewise) |
 | `log` | `level: 'info' \| 'warn' \| 'error'`, `text` |
@@ -121,7 +124,7 @@ A `ProposedFile` is `path`, `change: 'added' | 'modified' | 'deleted'`, `added`,
 
 ### Machine info
 
-`MachineInfo` is `hostname`, `os`, `kind` (`Laptop`, `Server`, `CI` or `Cloud`), `localUser`, `version`, `runtimes`, and the capability flags `folderPicker?` and `recheck?`. Each `RunnerRuntime` is `name`, `version`, `auth` (`local-login`, `workspace-key` or `missing`), `sandbox?` (`native` or `unsupported`), `mcpServers?` (`name`, `target`, `status`) and `steer?` (it takes messages mid-run). [What the runner does](what-the-runner-does.md#machine-info) describes what each holds and how MCP targets are masked.
+`MachineInfo` is `hostname`, `os`, `kind` (`Laptop`, `Server`, `CI` or `Cloud`), `localUser`, `version`, `runtimes`, and the capability flags `folderPicker?`, `recheck?` and `goalFiles?` (it applies `startFiles` and sends `changes.collected`). Each `RunnerRuntime` is `name`, `version`, `auth` (`local-login`, `workspace-key` or `missing`), `sandbox?` (`native` or `unsupported`), `mcpServers?` (`name`, `target`, `status`) and `steer?` (it takes messages mid-run). [What the runner does](what-the-runner-does.md#machine-info) describes what each holds and how MCP targets are masked.
 
 ## Versioning and compatibility
 
