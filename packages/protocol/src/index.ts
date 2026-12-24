@@ -275,8 +275,18 @@ export const RunnerSettings = z.object({
 export type RunnerSettings = z.infer<typeof RunnerSettings>;
 
 export const ServerMessage = z.discriminatedUnion('type', [
-  /** webUrl is where people open plio, so the runner can print a link to each run. Missing from older servers. */
-  z.object({ type: z.literal('welcome'), runnerId: z.string(), settings: RunnerSettings, webUrl: z.string().max(400).optional() }),
+  /**
+   * webUrl is where people open plio, so the runner can print a link to each run. workspace names the
+   * workspace the runner belongs to and the account that owns it, so someone signed in to another account
+   * on the web can tell why the runner isn't on their Runners page. Both are missing from older servers.
+   */
+  z.object({
+    type: z.literal('welcome'),
+    runnerId: z.string(),
+    settings: RunnerSettings,
+    webUrl: z.string().max(400).optional(),
+    workspace: z.object({ name: z.string().max(200), account: z.string().max(320).nullable() }).optional(),
+  }),
   z.object({ type: z.literal('settings'), settings: RunnerSettings }),
   z.object({ type: z.literal('run.assign'), job: RunJob }),
   z.object({ type: z.literal('run.cancel'), runId: z.string() }),

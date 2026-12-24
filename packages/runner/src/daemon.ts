@@ -156,8 +156,16 @@ export async function runDaemon(config: SavedConfig): Promise<never> {
         settings = message.settings;
         webUrl = message.webUrl?.replace(/\/+$/, '') ?? null;
         attempt = 0;
-        log.good(`Connected as ${pc.bold(settings.name)}${settings.paused ? pc.yellow(' (paused)') : ''}. Waiting for work.`);
+        // Name the workspace and its account: a runner keeps its token whoever is signed in on the web,
+        // so "connected" here and an empty Runners page there usually means two different accounts.
+        const where = message.workspace
+          ? ` to ${pc.bold(message.workspace.name)}${message.workspace.account ? ` (${message.workspace.account})` : ''}`
+          : '';
+        log.good(`Connected as ${pc.bold(settings.name)}${where}${settings.paused ? pc.yellow(' (paused)') : ''}. Waiting for work.`);
         if (webUrl) log.info(pc.dim(`  ${webUrl}/runners/${message.runnerId}`));
+        if (message.workspace?.account) {
+          log.info(pc.dim(`  Not on your Runners page? Sign in there as ${message.workspace.account}, or run \`${SELF} disconnect\` then \`${SELF} connect\` to move this machine.`));
+        }
         const ready = machine?.runtimes.filter((runtime) => runtime.auth !== 'missing') ?? [];
         if (machine && ready.length === 0) {
           log.warn(machine.runtimes.length

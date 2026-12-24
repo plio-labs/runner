@@ -228,7 +228,14 @@ async function showStatus(): Promise<void> {
 
   if (!config) console.log(`  ${pc.dim('●')} Not connected. Run ${pc.bold(`${SELF} connect`)}.`);
   else {
-    const me = await call(config.api, '/runner/me', z.object({ name: z.string(), status: z.string(), activeJobs: z.number() }), { token: config.token }).catch(
+    const Me = z.object({
+      name: z.string(),
+      status: z.string(),
+      activeJobs: z.number(),
+      // Older servers don't send it.
+      workspace: z.object({ name: z.string(), account: z.string().nullable() }).optional(),
+    });
+    const me = await call(config.api, '/runner/me', Me, { token: config.token }).catch(
       (error: unknown) => (error instanceof ApiError && error.status === 401 ? null : error instanceof ApiError ? undefined : Promise.reject(error)),
     );
     if (me === null) console.log(`  ${pc.red('●')} plio no longer accepts this runner's token. Run ${pc.bold(`${SELF} connect`)} again.`);
@@ -236,6 +243,9 @@ async function showStatus(): Promise<void> {
     else {
       const live = me.status === 'offline' ? pc.dim('offline') : me.status === 'paused' ? pc.yellow('paused') : pc.green(me.status);
       console.log(`  ${pc.green('●')} Connected to ${config.api} as ${pc.bold(me.name)} · ${live} · ${me.activeJobs} run(s) now`);
+      if (me.workspace) {
+        console.log(`    Workspace: ${pc.bold(me.workspace.name)}${me.workspace.account ? pc.dim(` · ${me.workspace.account}`) : ''}`);
+      }
       if (me.status === 'offline' && service !== 'running') console.log(pc.dim(`    Nothing is running it. Start it with \`${SELF} start\` or \`${SELF} service install\`.`));
     }
   }
