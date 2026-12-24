@@ -17,6 +17,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "runner": "pnpm --filter @plio/runner exec tsx src/cli.ts",
+    "dev": "node scripts/dev.mjs",
     "restart": "pnpm --filter @plio/runner restart"
   }
 }

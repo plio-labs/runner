@@ -37,6 +37,14 @@ To connect to a plio API other than `https://api.plio.si`, pass `--api` (or set 
 PLIO_HOME=/tmp/plio-dev pnpm runner connect --api http://localhost:8080
 ```
 
+`pnpm dev` does that for you, the same in any shell (Git Bash, zsh, PowerShell): it keeps the runner in `~/.plio-dev` and, until it's connected, points it at `http://localhost:8080`. Set `PLIO_HOME` or pass `--api` to change either.
+
+```sh
+pnpm dev connect
+pnpm dev status
+pnpm dev start
+```
+
 ## Layout
 
 | Path | What's there |
