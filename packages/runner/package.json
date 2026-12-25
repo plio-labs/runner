@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "@plio/protocol": "0.1.0",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "@types/ws": "^8.18.1",
     "tsup": "^8.5.0",
     "tsx": "^4.20.6",
