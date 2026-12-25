@@ -50,7 +50,7 @@
     "restart": "tsup && pkill -f \"$PWD/dist/cli.js start\"; while pgrep -f \"$PWD/dist/cli.js start\" >/dev/null; do sleep 0.5; done; exec node \"$PWD/dist/cli.js\" start"
   },
   "dependencies": {
-    "commander": "^14.0.0",
+    "commander": "^15.1.0",
     "diff": "^8.0.4",
     "picocolors": "^1.1.1",
     "ws": "^8.18.3",
