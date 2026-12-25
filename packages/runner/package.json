@@ -1,6 +1,6 @@
 {
   "name": "@plio/runner",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Run plio AI employees on your own machines with the coding agents already installed there: Claude Code, Codex, Gemini CLI or OpenCode. Installs the plio command.",
   "license": "Apache-2.0",
   "author": "plio (https://plio.si)",
