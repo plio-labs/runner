@@ -1,5 +1,3 @@
-# Draft: move to .github/dependabot.yml to turn it on (see .github/drafts/README.md).
-
 version: 2
 updates:
   - package-ecosystem: npm

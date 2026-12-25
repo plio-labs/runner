@@ -1,5 +1,4 @@
 # Typecheck, test and build on every pull request and on main.
-# Draft: move to .github/workflows/ci.yml to turn it on (see .github/drafts/README.md).
 
 name: CI
 
