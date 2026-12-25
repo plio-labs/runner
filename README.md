@@ -31,7 +31,7 @@ This repository holds the runner and the protocol it speaks. plio's web app and 
 
 | | macOS | Linux | Windows |
 | --- | --- | --- | --- |
-| Node.js 20+ and Git | required | required | required (Git for Windows) |
+| Node.js 22.12+ and Git | required | required | required (Git for Windows) |
 | A supported coding agent, installed and signed in | required | required | required |
 | Claude Code's sandbox | built in (uses `sandbox-exec`); needs ripgrep, which the runner borrows from Claude Code if `rg` isn't installed | needs `bwrap` and `socat` | not available, so Claude Code takes host-access runs only |
 | Gemini CLI's sandbox | built in (Seatbelt) | needs Docker or Podman | needs Docker or Podman |

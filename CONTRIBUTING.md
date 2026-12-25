@@ -6,7 +6,7 @@ Thanks for helping. Bug reports, fixes, new agent adapters and better docs are a
 
 ## Setup
 
-You need Node.js 20 or newer, pnpm 10 (`corepack enable` gives you the version pinned in `package.json`) and Git.
+You need Node.js 22.12 or newer, pnpm 10 (`corepack enable` gives you the version pinned in `package.json`) and Git.
 
 ```sh
 pnpm install
