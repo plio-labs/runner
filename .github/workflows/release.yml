@@ -1,12 +1,13 @@
-# Publishes @plio/runner to npm with provenance when a GitHub release is published, so anyone can
-# check that the package on npm was built by this workflow from this repository at that tag:
+# Stages @plio/runner on npm with provenance when a GitHub release is published. A staged version
+# isn't public until a maintainer approves it with 2FA, on npmjs.com or with `npm stage approve`.
+# Anyone can then check that the package was built by this workflow from this repository at that tag:
 #   npm audit signatures            (in a project that depends on @plio/runner)
 #   or the "Provenance" section on https://www.npmjs.com/package/@plio/runner
 #
-# Before the first release from this workflow:
-#   1. On npmjs.com, add this repository and workflow (release.yml) as a trusted publisher for
-#      @plio/runner. No npm token is stored in GitHub then.
-#   2. Create a GitHub environment named "npm" and require a maintainer's approval for it.
+# Setup (once):
+#   On npmjs.com, add a trusted publisher for @plio/runner: GitHub Actions, plio-labs/runner,
+#   workflow release.yml, environment npm, with "Allow npm publish" left off (stage only).
+#   No npm token is stored in GitHub. The "npm" environment is created on the first run.
 
 name: Release
 
@@ -34,7 +35,7 @@ jobs:
           node-version: 22
           cache: pnpm
           registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm 11.5.1 or newer.
+      # Staged publishing needs npm 11.18 or newer.
       - run: npm install --global npm@11
       - run: pnpm install --frozen-lockfile
 
@@ -51,7 +52,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
-      # prepack copies LICENSE and NOTICE in; prepublishOnly builds dist/.
-      - name: Publish
+      # Built here rather than left to prepublishOnly; prepack copies LICENSE, NOTICE and the README in.
+      - run: pnpm build
+      - name: Stage for approval
         working-directory: packages/runner
-        run: npm publish --provenance --access public
+        run: npm stage publish --provenance --access public
