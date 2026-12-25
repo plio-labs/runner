@@ -9,6 +9,7 @@
 [![npm](https://img.shields.io/npm/v/@plio/runner)](https://www.npmjs.com/package/@plio/runner)
 [![Node.js](https://img.shields.io/node/v/@plio/runner)](https://nodejs.org)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Website: plio.si](https://img.shields.io/badge/website-plio.si-111111)](https://plio.si)
 
 Run your [plio](https://plio.si) AI employees on computers you control, with the coding agents already installed there: Claude Code, Codex, Gemini CLI or OpenCode.
 
@@ -23,6 +24,8 @@ The package is `@plio/runner`; the command it installs is `plio`. You need a pli
 The runner is a small Node.js program. It makes one outgoing WebSocket connection to plio and opens no ports. When work comes in, it starts the agent's own CLI in a fresh git worktree, inside that agent's sandbox, and streams what happens back to plio as run events. Each agent uses the sign-in it already has on this machine; the runner never sees or sends those credentials.
 
 The runner is open source because it runs commands with your logins on your machine, and you should be able to read exactly what it does. **[What the runner does](docs/what-the-runner-does.md)** lists what it sends, what it never sends, and how runs are isolated, with links to the code and tests behind each claim.
+
+This repository holds the runner and the protocol it speaks. plio's web app and the service that coordinates employees, policies and approvals aren't open source; the runner talks to them only through the messages in [PROTOCOL.md](docs/PROTOCOL.md). See [plio.si/security](https://plio.si/security) for what that service holds.
 
 ## Requirements
 
