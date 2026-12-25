@@ -1,5 +1,11 @@
 <!-- Generated from the repository README by scripts/sync-readme.mjs. Edit README.md at the repo root instead. -->
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/plio-labs/runner/main/docs/assets/runner-readme-header-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/plio-labs/runner/main/docs/assets/runner-readme-header-light.png">
+  <img src="https://raw.githubusercontent.com/plio-labs/runner/main/docs/assets/runner-readme-header-light.png" alt="plio runner: run your AI employees on computers you control." width="100%">
+</picture>
+
 # plio runner
 
 [![npm](https://img.shields.io/npm/v/@plio/runner)](https://www.npmjs.com/package/@plio/runner)

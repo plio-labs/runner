@@ -1,3 +1,9 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/runner-readme-header-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/runner-readme-header-light.png">
+  <img src="docs/assets/runner-readme-header-light.png" alt="plio runner: run your AI employees on computers you control." width="100%">
+</picture>
+
 # plio runner
 
 [![npm](https://img.shields.io/npm/v/@plio/runner)](https://www.npmjs.com/package/@plio/runner)
