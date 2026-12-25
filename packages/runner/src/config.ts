@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 /** The npm package this is published as. */
 export const PACKAGE = '@plio/runner';
 /** The command a global install puts on PATH (package.json "bin"). */
